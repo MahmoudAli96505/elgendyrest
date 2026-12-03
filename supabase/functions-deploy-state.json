@@ -1,0 +1,17 @@
+{
+  "projectId": "73289947",
+  "functions": {
+    "admin-api": {
+      "hasChanged": false,
+      "hash": "e19eaa3802079342aa94260a5c848bc016e49a0ad4994584462d5f4094a1b92a"
+    },
+    "admin-auth": {
+      "hasChanged": false,
+      "hash": "289bde4f11a55783ffcd8d53921800cc02923fa1243f090de0461c1b46b7853c"
+    },
+    "submit-order": {
+      "hasChanged": false,
+      "hash": "7ad93862b692cd47d7822d440eb079c46f300efc1e7aec99d50b33ed8897e105"
+    }
+  }
+}

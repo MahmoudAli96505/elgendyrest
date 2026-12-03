@@ -1,0 +1,10 @@
+project_id = "elgendy-restaurant"
+
+[functions.admin-auth]
+verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = false
+
+[functions.submit-order]
+verify_jwt = false
