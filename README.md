@@ -1,17 +1,21 @@
 # Elgendy Restaurant
 
-Source code for the Elgendy Restaurant website.
+Deployment configuration for the Elgendy Restaurant website.
 
 ## GitHub Pages
 
-This project is configured to deploy from the `main` branch using GitHub Actions.
+The Vite project is configured for the repository path `/elgendyrest/`, and the GitHub Actions workflow deploys the `dist` folder to GitHub Pages.
 
-Before the first deployment:
-1. Open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
-2. Under **Settings → Secrets and variables → Actions → Variables**, add:
+## Required setup
+
+1. Add the application source files and `package.json` to the repository root.
+2. In **Settings → Pages**, set the source to **GitHub Actions**.
+3. In **Settings → Secrets and variables → Actions → Variables**, add:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
 
-The values should come from the project's local `.env` file. Never commit `.env` or service-role keys.
+Use the corresponding values from your local `.env` file. Do not upload `.env` or any Supabase service-role key.
 
-The expected public URL is https://mahmoudali96505.github.io/elgendyrest/.
+Expected site URL: https://mahmoudali96505.github.io/elgendyrest/
+
+**Current status:** deployment workflow and Pages configuration are present. The application source itself has not yet been uploaded, so the deployment will not succeed until the source files are added.
