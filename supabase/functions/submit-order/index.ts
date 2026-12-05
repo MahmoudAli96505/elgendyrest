@@ -45,6 +45,48 @@ interface NotifyPayload {
   payment_method: "cash" | "card";
 }
 
+// Sends an email alert through Resend. Missing credentials never block order submission.
+async function notifyRestaurantEmail(order: NotifyPayload & { order_number: string; subtotal: number; delivery_fee: number; total: number }) {
+  const apiKey = (Deno.env.get("RESEND_API_KEY") || "").trim();
+  const from = (Deno.env.get("RESEND_FROM_EMAIL") || "").trim();
+  const to = (Deno.env.get("ORDER_NOTIFICATION_EMAIL") || "elgendyrest2@gmail.com").trim();
+  if (!apiKey || !from || !to) return;
+
+  const itemLines = order.items.map((item) => {
+    const size = item.size_label_ar ? ` (${item.size_label_ar})` : "";
+    return `- ${item.name_ar}${size} × ${item.quantity}`;
+  });
+  const address = order.order_type === "delivery"
+    ? [order.emirate, order.area, order.address, order.building ? `بناية ${order.building}` : "", order.apartment ? `شقة ${order.apartment}` : ""].filter(Boolean).join(" - ")
+    : "استلام من المطعم";
+  const text = [
+    "طلب جديد - مطعم الجندي",
+    `رقم الطلب: ${order.order_number}`,
+    "",
+    "الأصناف:",
+    ...itemLines,
+    "",
+    `اسم العميل: ${order.customer_name}`,
+    `رقم العميل: ${order.customer_phone}`,
+    `نوع الطلب: ${order.order_type === "delivery" ? "توصيل" : "استلام"}`,
+    `العنوان: ${address}`,
+    `طريقة الدفع: ${order.payment_method === "cash" ? "كاش" : "بطاقة"}`,
+    `المجموع الفرعي: ${order.subtotal} AED`,
+    `رسوم التوصيل: ${order.delivery_fee} AED`,
+    `الإجمالي: ${order.total} AED`,
+  ].join("\n");
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to: [to], subject: `طلب جديد ${order.order_number}`, text }),
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`resend_${response.status}: ${detail.slice(0, 300)}`);
+  }
+}
+
 // Sends a free WhatsApp alert to the restaurant's own number via CallMeBot
 // (https://www.callmebot.com/blog/free-api-whatsapp-messages/). No official API fees.
 // Silently does nothing if the restaurant hasn't configured whatsapp + API key yet.
@@ -254,6 +296,30 @@ Deno.serve(async (req) => {
       });
     } catch (e) {
       console.error("whatsapp_notify_failed", (e as Error)?.message || e);
+    }
+
+    try {
+      await notifyRestaurantEmail({
+        items: orderItems,
+        customer_name: String(customer_name).trim(),
+        customer_phone: String(customer_phone).trim(),
+        order_type,
+        emirate: order_type === "delivery" ? emirate : null,
+        area: order_type === "delivery" ? area : null,
+        address: order_type === "delivery" ? address : null,
+        building,
+        apartment,
+        latitude,
+        longitude,
+        location_address,
+        payment_method,
+        order_number: order.order_number,
+        subtotal: Number(order.subtotal),
+        delivery_fee: Number(order.delivery_fee),
+        total: Number(order.total),
+      });
+    } catch (e) {
+      console.error("email_notify_failed", (e as Error)?.message || e);
     }
 
     return json({ data: order });
