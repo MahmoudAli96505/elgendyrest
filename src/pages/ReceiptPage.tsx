@@ -78,6 +78,7 @@ export default function ReceiptPage() {
   return (
     <div
       dir="rtl"
+      className="print-area"
       style={{
         maxWidth: 420,
         margin: '0 auto',
