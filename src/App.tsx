@@ -3,6 +3,7 @@ import { LanguageProvider, useLang } from '@/context/LanguageContext';
 import { CartProvider } from '@/context/CartContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { Toaster } from '@/components/Toast';
+import ReceiptPage from '@/pages/ReceiptPage';
 
 function Router() {
   const [route, setRoute] = useState(window.location.pathname);
@@ -24,6 +25,11 @@ function Router() {
 
   if (route.startsWith('/admin')) {
     return <LazyAdmin route={route} navigate={navigate} />;
+  }
+
+  // Standalone printable page: no header/footer/cart chrome.
+  if (route.startsWith('/receipt')) {
+    return <ReceiptPage />;
   }
 
   return <StoreApp route={route} navigate={navigate} />;
