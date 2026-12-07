@@ -10,128 +10,6 @@ import type { Order } from '@/context/CartContext';
 const STATUS_FLOW = ['new', 'accepted', 'preparing', 'ready', 'out_for_delivery', 'completed', 'cancelled'] as const;
 const CASH_PRINT_KEY = 'eg-cash-printed:';
 
-type TFn = (key: string) => string;
-
-function esc(value: unknown): string {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function buildReceiptHtml(o: Order, lang: 'ar' | 'en', t: TFn): string {
-  const money = (n: number | string) => `${Number(n).toFixed(2)} AED`;
-  const date = new Date(o.created_at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-AE');
-  const dir = lang === 'ar' ? 'rtl' : 'ltr';
-
-  const itemRows = o.items
-    .map((it) => {
-      const noteParts = [
-        it.customization_ar ? (lang === 'ar' ? it.customization_ar : it.customization_en) : '',
-        it.item_note || '',
-      ].filter(Boolean);
-      return `
-        <tr>
-          <td class="qty">${it.quantity}&times;</td>
-          <td>
-            ${esc(lang === 'ar' ? it.name_ar : it.name_en)}${it.size_label_en ? ` (${esc(lang === 'ar' ? it.size_label_ar : it.size_label_en)})` : ''}
-            ${noteParts.length ? `<div class="note">${esc(noteParts.join(' — '))}</div>` : ''}
-          </td>
-          <td class="amt">${money(it.unit_price * it.quantity)}</td>
-        </tr>`;
-    })
-    .join('');
-
-  const deliveryBlock = o.order_type === 'delivery'
-    ? `
-      <div class="label">${esc(t('deliveryAddress'))}</div>
-      <div class="val">${esc(o.emirate)} · ${esc(o.area)} — ${esc(o.address)}${o.building ? ` · ${esc(o.building)}` : ''}${o.apartment ? ` · ${esc(o.apartment)}` : ''}</div>
-      ${o.location_instructions ? `<div class="val">${esc(o.location_instructions)}</div>` : ''}`
-    : '';
-
-  return `<!DOCTYPE html>
-<html dir="${dir}" lang="${lang}">
-<head>
-<meta charset="utf-8" />
-<title>Cash</title>
-<style>
-  @page { size: 80mm auto; margin: 0; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: #fff; color: #000; }
-  body {
-    width: 80mm;
-    padding: 4mm 4mm 8mm;
-    font-family: Arial, Tahoma, sans-serif;
-    font-size: 10px;
-    line-height: 1.4;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  .center { text-align: center; }
-  .shop { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; }
-  .shop-ar { font-size: 12px; font-weight: 700; }
-  .tag { font-size: 10px; font-weight: 800; letter-spacing: 2px; margin-top: 2px; }
-  .rule { border: 0; border-top: 1px dashed #000; margin: 6px 0; }
-  .row { display: flex; justify-content: space-between; gap: 8px; }
-  .num { font-size: 14px; font-weight: 800; }
-  .muted { font-size: 9px; }
-  .label { font-size: 8px; font-weight: 700; margin-top: 4px; }
-  .val { font-weight: 600; }
-  table.items { width: 100%; border-collapse: collapse; margin-top: 6px; }
-  table.items td { padding: 2px 0; vertical-align: top; }
-  td.qty { width: 22px; font-weight: 700; white-space: nowrap; }
-  td.amt { width: 52px; text-align: ${lang === 'ar' ? 'left' : 'right'}; font-weight: 700; white-space: nowrap; }
-  .note { font-size: 8px; }
-  .totals { width: 100%; border-collapse: collapse; margin-top: 4px; }
-  .totals td { padding: 1px 0; }
-  .totals .grand { font-size: 12px; font-weight: 800; border-top: 1px dashed #000; padding-top: 3px; }
-  .thanks { margin-top: 8px; text-align: center; font-size: 9px; font-weight: 700; }
-</style>
-</head>
-<body>
-  <div class="center">
-    <div class="shop">EL GENDY RESTAURANT</div>
-    <div class="shop-ar">مطعم الجندي</div>
-    <div class="tag">CASH</div>
-  </div>
-  <hr class="rule" />
-  <div class="row">
-    <span class="num" dir="ltr">${esc(o.order_number)}</span>
-    <span class="muted" dir="ltr">${esc(date)}</span>
-  </div>
-  <div class="label">${esc(t('customer'))}</div>
-  <div class="val">${esc(o.customer_name)} — <span dir="ltr">${esc(o.customer_phone)}</span></div>
-  <div class="val">${esc(o.order_type === 'delivery' ? t('delivery') : t('pickup'))} · ${esc(o.payment_method === 'cash' ? t('cash') : t('card'))}</div>
-  ${deliveryBlock}
-  ${o.general_notes ? `<div class="label">${esc(t('generalNotes'))}</div><div class="val">${esc(o.general_notes)}</div>` : ''}
-  <hr class="rule" />
-  <table class="items">${itemRows}</table>
-  <hr class="rule" />
-  <table class="totals">
-    <tr><td>${esc(t('subtotal'))}</td><td class="amt">${money(o.subtotal)}</td></tr>
-    ${Number(o.delivery_fee) > 0 ? `<tr><td>${esc(t('deliveryFee'))}</td><td class="amt">${money(o.delivery_fee)}</td></tr>` : ''}
-    <tr class="grand"><td>${esc(t('total'))}</td><td class="amt">${money(o.total)}</td></tr>
-  </table>
-  <div class="thanks">${lang === 'ar' ? 'شكراً لزيارتكم' : 'Thank you'}</div>
-</body>
-</html>`;
-}
-
-function printCashReceipt(win: Window, o: Order, lang: 'ar' | 'en', t: TFn) {
-  const doc = win.document;
-  doc.open();
-  doc.write(buildReceiptHtml(o, lang, t));
-  doc.close();
-  const go = () => {
-    win.focus();
-    win.print();
-  };
-  win.addEventListener('afterprint', () => win.close(), { once: true });
-  win.setTimeout(go, 250);
-}
-
 interface Props {
   token: string;
 }
@@ -171,7 +49,7 @@ export default function OrdersSection({ token }: Props) {
         const printKey = `${CASH_PRINT_KEY}${o.id}`;
         if (!localStorage.getItem(printKey)) {
           localStorage.setItem(printKey, new Date().toISOString());
-          triggerPrint({ ...o, status });
+          triggerPrint();
         }
       }
     } catch (err) {
@@ -181,13 +59,11 @@ export default function OrdersSection({ token }: Props) {
     }
   };
 
-  const triggerPrint = (o: Order) => {
-    const win = window.open('', '_blank', 'width=340,height=600');
-    if (!win) {
-      showToast(t('printBlocked'), 'error');
-      return;
-    }
-    printCashReceipt(win, o, lang, (key) => t(key as never));
+  // Prints the already-rendered .print-area receipt in this same page/window -
+  // no popup window, so there's nothing for the browser to block. A frame delay
+  // lets React finish re-rendering the (possibly just-updated) order first.
+  const triggerPrint = () => {
+    requestAnimationFrame(() => window.print());
   };
 
   const statusColor = (s: string) => {
@@ -366,7 +242,7 @@ export default function OrdersSection({ token }: Props) {
                 ))}
               </div>
               <div className="flex gap-2">
-                <button onClick={() => triggerPrint(selected)} className="btn-secondary flex-1">
+                <button onClick={triggerPrint} className="btn-secondary flex-1">
                   <Printer className="h-4 w-4" /> Cash · {t('print')}
                 </button>
                 <button onClick={() => setSelected(null)} className="btn-primary flex-1">{t('close')}</button>
