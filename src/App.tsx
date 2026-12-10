@@ -60,11 +60,36 @@ function StoreApp({ route, navigate }: { route: string; navigate: (p: string) =>
   const menu = useMenu();
 
   useEffect(() => {
-    document.title =
-      lang === 'ar'
-        ? 'مطعم الجندي | El Gendy Restaurant - المأكولات المصرية الأصيلة'
-        : 'El Gendy Restaurant | مطعم الجندي - Authentic Egyptian Cuisine';
-  }, [lang]);
+    const pages: Record<string, { ar: [string, string]; en: [string, string] }> = {
+      '/': {
+        ar: ['مطعم الجندي | أكل مصري أصيل في عجمان والشارقة', 'مشاوي وشاورما ومحاشي وفتة وحلويات مصرية. اطلب أونلاين توصيل أو استلام في عجمان والشارقة.'],
+        en: ['El Gendy Restaurant | Authentic Egyptian Food in Ajman & Sharjah', 'Grills, shawarma, mahshi, fatta and Egyptian desserts. Order online for delivery or pickup.'],
+      },
+      '/menu': {
+        ar: ['المنيو | مطعم الجندي - الأسعار والأطباق', 'تصفح منيو مطعم الجندي كاملًا بالأسعار: مشاوي، شاورما، بيتزا، محاشي وحلويات، واضغط على أي طبق للطلب.'],
+        en: ['Menu & Prices | El Gendy Restaurant', 'Browse the full El Gendy menu with prices: grills, shawarma, pizza, mahshi and desserts. Tap any dish to order.'],
+      },
+      '/checkout': {
+        ar: ['إتمام الطلب | مطعم الجندي', 'أكد طلبك من مطعم الجندي في خطوات بسيطة.'],
+        en: ['Checkout | El Gendy Restaurant', 'Confirm your El Gendy order in a few simple steps.'],
+      },
+      '/track': {
+        ar: ['تتبع الطلب | مطعم الجندي', 'اعرف حالة طلبك من مطعم الجندي برقم الطلب ورقم التليفون.'],
+        en: ['Track Your Order | El Gendy Restaurant', 'Check your El Gendy order status with your order number and phone.'],
+      },
+    };
+    const key = route.startsWith('/menu') ? '/menu' : route.startsWith('/checkout') ? '/checkout' : route.startsWith('/track') ? '/track' : '/';
+    const [title, desc] = pages[key][lang];
+    document.title = title;
+    const setMeta = (sel: string, attr: string, val: string) => document.querySelector(sel)?.setAttribute(attr, val);
+    setMeta('meta[name="description"]', 'content', desc);
+    setMeta('meta[property="og:title"]', 'content', title);
+    setMeta('meta[property="og:description"]', 'content', desc);
+    const url = `https://elgendyrest.vercel.app${key === '/' ? '/' : key}`;
+    setMeta('link[rel="canonical"]', 'href', url);
+    setMeta('meta[property="og:url"]', 'content', url);
+    setMeta('meta[name="robots"]', 'content', key === '/' || key === '/menu' ? 'index, follow, max-image-preview:large, max-snippet:-1' : 'noindex, follow');
+  }, [lang, route]);
 
   const menuData = (
     <MenuDataProvider value={menu}>

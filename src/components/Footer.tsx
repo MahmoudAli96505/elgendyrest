@@ -8,7 +8,8 @@ export default function Footer({ navigate }: { navigate: (p: string) => void }) 
   const name = lang === 'ar' ? settings.name_ar : settings.name_en;
 
   return (
-    <footer className="mt-16 bg-coal-950 text-coal-200">
+    <footer className="relative mt-16 overflow-hidden pb-24 text-coal-200 md:pb-0" style={{ background: 'linear-gradient(160deg,#241209,#0d0704 60%)' }}>
+      <div className="pointer-events-none absolute -top-32 start-1/4 h-64 w-64 rounded-full blur-3xl" style={{ background: 'rgba(245,158,11,.22)' }} />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-3">
         <div>
           <div className="mb-4 flex items-center gap-3">

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /receipt
+Disallow: /track
+
+Sitemap: https://elgendyrest.vercel.app/sitemap.xml

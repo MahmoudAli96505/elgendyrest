@@ -237,6 +237,21 @@ export const translations = {
   saved: { ar: 'تم الحفظ', en: 'Saved' },
   defaultLang: { ar: 'اللغة الافتراضية', en: 'Default language' },
 
+  heroBadge: { ar: 'أكل مصري أصيل في عجمان والشارقة', en: 'Authentic Egyptian food in Ajman & Sharjah' },
+  heroHint: { ar: 'اطلب في ٣ خطوات بسيطة، من غير ما تحتاج تعرف أي حاجة', en: 'Order in 3 simple steps, no experience needed' },
+  howTitle: { ar: 'إزاي تطلب؟ سهلة خالص', en: 'How to order? Very easy' },
+  step1Title: { ar: 'اختار طبقك', en: 'Pick your dish' },
+  step1Desc: { ar: 'تصفح المنيو واضغط على أي طبق يعجبك', en: 'Browse the menu and tap any dish you like' },
+  step2Title: { ar: 'ضيفه للسلة', en: 'Add it to your cart' },
+  step2Desc: { ar: 'اختار الحجم والكمية واضغط إضافة', en: 'Choose size and quantity, then tap add' },
+  step3Title: { ar: 'أكد الطلب', en: 'Confirm your order' },
+  step3Desc: { ar: 'اكتب اسمك ورقمك واحنا هنكلمك للتأكيد', en: 'Leave your name and number, we will call to confirm' },
+  tapDish: { ar: 'اضغط للتفاصيل والإضافة', en: 'Tap for details and to add' },
+  freshDaily: { ar: 'طازج كل يوم', en: 'Fresh every day' },
+  easyOrder: { ar: 'طلب سهل وسريع', en: 'Easy, fast ordering' },
+  categoriesHint: { ar: 'اضغط على أي قسم عشان تشوف أطباقه', en: 'Tap a category to see its dishes' },
+  featuredHint: { ar: 'أكتر أطباق عملائنا بيحبوها', en: 'Our customers most loved dishes' },
+
   // misc
   items: { ar: 'أصناف', en: 'items' },
   optional: { ar: 'اختياري', en: 'optional' },

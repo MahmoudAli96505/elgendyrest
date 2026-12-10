@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Flame, Search, UtensilsCrossed } from 'lucide-react';
+import { Flame, Search, UtensilsCrossed, Plus } from 'lucide-react';
+import { Reveal, useTilt } from '@/components/fx';
 import { useLang } from '@/context/LanguageContext';
 import { useCart, type Product } from '@/context/CartContext';
 import { useMenuData } from '@/context/MenuDataContext';
@@ -8,6 +9,7 @@ import ProductModal from '@/components/ProductModal';
 
 export function ProductCard({ product, onOpen }: { product: Product; onOpen: (p: Product) => void }) {
   const { lang, t } = useLang();
+  const tilt = useTilt<HTMLButtonElement>();
   const name = lang === 'ar' ? product.name_ar : product.name_en;
   const img = product.image_url || placeholderDataUri(product.name_en || name);
 
@@ -31,16 +33,20 @@ export function ProductCard({ product, onOpen }: { product: Product; onOpen: (p:
 
   return (
     <button
+      ref={tilt.ref}
+      onPointerMove={tilt.onPointerMove}
+      onPointerLeave={tilt.onPointerLeave}
       onClick={() => product.is_available && onOpen(product)}
-      className="tilt-card group flex w-full flex-col overflow-hidden rounded-2xl border border-coal-100 bg-white text-start shadow-sm disabled:opacity-60"
+      aria-label={`${name} - ${t('tapDish')}`}
+      className="card tilt-card group flex h-full w-full flex-col overflow-hidden text-start disabled:opacity-60"
       disabled={!product.is_available}
     >
-      <div className="relative h-36 overflow-hidden bg-coal-100">
+      <div className="relative h-36 overflow-hidden bg-coal-100 sm:h-44">
         <img
           src={img}
           alt={name}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1"
         />
         {product.is_featured && (
           <span className="absolute top-2 start-2 flex items-center gap-1 rounded-full bg-brand-600 px-2.5 py-1 text-[10px] font-extrabold text-white shadow">
@@ -55,8 +61,9 @@ export function ProductCard({ product, onOpen }: { product: Product; onOpen: (p:
       </div>
       <div className="flex flex-1 flex-col justify-between gap-2 p-3.5">
         <h3 className="text-sm font-extrabold leading-snug text-coal-900">{name}</h3>
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-extrabold text-brand-700">{priceLabel}</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-full px-2.5 py-1 text-sm font-extrabold" style={{ background: 'color-mix(in srgb,var(--brand) 13%,transparent)', color: 'var(--brand)' }}>{priceLabel}</span>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-90" style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-2))' }} aria-hidden="true"><Plus className="h-5 w-5" /></span>
           {product.size_options?.length > 0 && (
             <span className="text-[10px] font-bold text-coal-400">
               {product.size_options.length} {lang === 'ar' ? 'أحجام' : 'sizes'}
@@ -122,8 +129,9 @@ export default function MenuPage({ navigate }: { navigate: (p: string) => void }
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      <h1 className="mb-5 font-display text-3xl font-bold text-coal-900">{t('ourMenu')}</h1>
+    <div className="mx-auto max-w-7xl px-4 pb-28 pt-6 md:pb-10">
+      <h1 className="mb-1 font-display text-4xl font-bold" style={{ color: 'var(--ink)' }}>{t('ourMenu')}</h1>
+      <p className="mb-5 text-sm font-bold" style={{ color: 'var(--ink-3)' }}>{t('tapDish')}</p>
 
       {/* search */}
       <div className="relative mb-4">
@@ -139,12 +147,13 @@ export default function MenuPage({ navigate }: { navigate: (p: string) => void }
       </div>
 
       {/* category chips */}
-      <div className="sticky top-[64px] z-30 -mx-4 mb-6 bg-cream/95 px-4 py-2 backdrop-blur">
+      <div className="glass sticky top-[72px] z-30 -mx-2 mb-6 rounded-3xl px-3 py-2.5 shadow-lg">
         <div className="flex gap-2 overflow-x-auto pb-1 thin-scroll">
           <button
             onClick={() => setActiveCat('all')}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold transition-all ${
-              activeCat === 'all' ? 'bg-coal-900 text-white' : 'bg-white text-coal-600 shadow-sm hover:bg-coal-50'
+            style={activeCat === 'all' ? { background: 'linear-gradient(135deg,var(--brand),var(--brand-2))' } : undefined}
+            className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-extrabold transition-all ${
+              activeCat === 'all' ? 'text-white shadow-lg' : 'bg-white text-coal-600 shadow-sm hover:bg-coal-50'
             }`}
           >
             {t('allCategories')}
@@ -153,8 +162,9 @@ export default function MenuPage({ navigate }: { navigate: (p: string) => void }
             <button
               key={cat.id}
               onClick={() => setActiveCat(cat.id)}
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-extrabold transition-all ${
-                activeCat === cat.id ? 'bg-coal-900 text-white' : 'bg-white text-coal-600 shadow-sm hover:bg-coal-50'
+              style={activeCat === cat.id ? { background: 'linear-gradient(135deg,var(--brand),var(--brand-2))' } : undefined}
+              className={`whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-extrabold transition-all ${
+                activeCat === cat.id ? 'text-white shadow-lg' : 'bg-white text-coal-600 shadow-sm hover:bg-coal-50'
               }`}
             >
               {lang === 'ar' ? cat.name_ar : cat.name_en}
@@ -172,12 +182,14 @@ export default function MenuPage({ navigate }: { navigate: (p: string) => void }
       ) : (
         grouped.map(({ cat, items }) => (
           <section key={cat.id} className="mb-10">
-            <h2 className="mb-4 font-display text-2xl font-bold text-coal-900">
+            <h2 className="mb-4 flex items-center gap-3 font-display text-3xl font-bold" style={{ color: 'var(--ink)' }}><span className="h-8 w-1.5 rounded-full" style={{ background: 'linear-gradient(180deg,var(--brand),var(--brand-2))' }} />
               {lang === 'ar' ? cat.name_ar : cat.name_en}
             </h2>
-            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
-              {items.map((p) => (
-                <ProductCard key={p.id} product={p} onOpen={setSelected} />
+            <div className="perspective-shell grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+              {items.map((p, i) => (
+                <Reveal key={p.id} delay={(i % 4) * 70}>
+                  <ProductCard product={p} onOpen={setSelected} />
+                </Reveal>
               ))}
             </div>
           </section>
@@ -188,7 +200,7 @@ export default function MenuPage({ navigate }: { navigate: (p: string) => void }
       {count > 0 && (
         <button
           onClick={() => navigate('/checkout')}
-          className="fixed bottom-20 end-4 z-[60] flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white shadow-2xl sm:hidden"
+          className="fixed bottom-24 end-4 z-[60] flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-2xl md:hidden"
         >
           {t('checkout')} ({count})
         </button>
