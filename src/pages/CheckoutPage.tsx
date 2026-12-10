@@ -415,6 +415,7 @@ export default function CheckoutPage({ navigate }: Props) {
                       <p className="text-xs text-coal-400">
                         {item.quantity} × {formatPrice(unit, lang)}
                       </p>
+                      {item.customization_ar && <p className="truncate text-xs font-bold text-emerald-600">{lang === 'ar' ? item.customization_ar : item.customization_en}</p>}
                       {item.item_note && <p className="truncate text-xs italic text-coal-400">{item.item_note}</p>}
                       <div className="mt-1 flex items-center gap-1">
                         <button
