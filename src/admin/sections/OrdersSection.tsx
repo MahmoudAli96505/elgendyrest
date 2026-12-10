@@ -76,24 +76,35 @@ export default function OrdersSection({ token }: Props) {
   const [bulkStatus, setBulkStatus] = useState('completed');
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const toggleChecked = (id: string) => setChecked((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const selectAllVisible = () => setChecked(new Set(filtered.map((o) => o.id)));
+  const allVisibleChecked = filtered.length > 0 && filtered.every((o) => checked.has(o.id));
+  const selectAllVisible = () => setChecked(allVisibleChecked ? new Set() : new Set(filtered.map((o) => o.id)));
   const selectByStatus = (st: string) => { if (st) setChecked(new Set((orders || []).filter((o) => o.status === st).map((o) => o.id))); };
-  const bulkUpdateStatus = async () => {
-    if (!checked.size) return;
-    setUpdating(true);
-    try {
-      for (const id of checked) await adminFetch(`/orders?id=${id}`, { method: 'PUT', token, body: { status: bulkStatus } });
-      showToast(t('saved'), 'success'); setChecked(new Set()); reload();
-    } catch (err) { showToast((err as Error).message, 'error'); } finally { setUpdating(false); }
+  const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
+  const runBulk = async (fn: (id: string) => Promise<unknown>, verbAr: string, verbEn: string) => {
+    const ids = [...checked];
+    if (!ids.length) return;
+    setUpdating(true); setBulkProgress({ done: 0, total: ids.length });
+    const failed: string[] = [];
+    let done = 0;
+    for (const id of ids) {
+      try { await fn(id); } catch { failed.push(id); }
+      done += 1; setBulkProgress({ done, total: ids.length });
+    }
+    setUpdating(false); setBulkProgress(null);
+    setChecked(new Set(failed)); // keep only failures selected for retry
+    reload();
+    const ok = ids.length - failed.length;
+    showToast(
+      lang === 'ar' ? `${verbAr} ${ok} من ${ids.length}${failed.length ? ` — فشل ${failed.length} ولسه محددين` : ''}` : `${verbEn} ${ok}/${ids.length}${failed.length ? ` — ${failed.length} failed, still selected` : ''}`,
+      failed.length ? 'error' : 'success'
+    );
   };
+  const bulkUpdateStatus = () => runBulk((id) => adminFetch(`/orders?id=${id}`, { method: 'PUT', token, body: { status: bulkStatus } }), 'اتغيرت حالة', 'Updated');
   const bulkDelete = async () => {
     if (!checked.size) return;
     if (!confirmBulkDelete) { setConfirmBulkDelete(true); return; }
-    setConfirmBulkDelete(false); setUpdating(true);
-    try {
-      for (const id of checked) await adminFetch(`/orders?id=${id}`, { method: 'DELETE', token });
-      showToast(t('saved'), 'success'); setChecked(new Set()); setSelected(null); reload();
-    } catch (err) { showToast((err as Error).message, 'error'); } finally { setUpdating(false); }
+    setConfirmBulkDelete(false); setSelected(null);
+    await runBulk((id) => adminFetch(`/orders?id=${id}`, { method: 'DELETE', token }), 'اتحذف', 'Deleted');
   };
 
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -152,7 +163,7 @@ export default function OrdersSection({ token }: Props) {
       </div>
 
       <div className="card flex flex-wrap items-center gap-2 p-3">
-        <button onClick={selectAllVisible} className="btn-secondary !py-2 text-xs">{lang === 'ar' ? 'تحديد الكل' : 'Select all'} ({filtered.length})</button>
+        <button onClick={selectAllVisible} className="btn-secondary !py-2 text-xs">{allVisibleChecked ? (lang === 'ar' ? 'إلغاء تحديد الكل' : 'Deselect all') : (lang === 'ar' ? 'تحديد الكل' : 'Select all')} ({filtered.length})</button>
         <select defaultValue="" onChange={(e) => selectByStatus(e.target.value)} className="input-field w-auto !py-2 text-xs">
           <option value="">{lang === 'ar' ? 'تحديد حسب الحالة…' : 'Select by status…'}</option>
           {STATUS_FLOW.map((s) => (
@@ -172,6 +183,7 @@ export default function OrdersSection({ token }: Props) {
               <Trash2 className="h-3.5 w-3.5" /> {confirmBulkDelete ? (lang === 'ar' ? `متأكد؟ حذف ${checked.size}` : `Sure? Delete ${checked.size}`) : (lang === 'ar' ? 'حذف المحدد' : 'Delete selected')}
             </button>
             <button onClick={() => { setChecked(new Set()); setConfirmBulkDelete(false); }} className="btn-secondary !py-2 text-xs">{lang === 'ar' ? 'إلغاء التحديد' : 'Clear'}</button>
+            {bulkProgress && <span className="text-xs font-extrabold text-coal-500">{bulkProgress.done}/{bulkProgress.total}…</span>}
           </>
         )}
       </div>
