@@ -3,11 +3,7 @@
   "rewrites": [
     {
       "source": "/sitemap.xml",
-      "destination": "/sitemap.txt"
-    },
-    {
-      "source": "/manifest.webmanifest",
-      "destination": "/manifest.json"
+      "destination": "/api/sitemap"
     },
     {
       "source": "/menu",
