@@ -66,7 +66,7 @@ export function ProductCard({ product, onOpen }: { product: Product; onOpen: (p:
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-90" style={{ background: 'linear-gradient(135deg,var(--brand),var(--brand-2))' }} aria-hidden="true"><Plus className="h-5 w-5" /></span>
           {product.size_options?.length > 0 && (
             <span className="text-[10px] font-bold text-coal-400">
-              {product.size_options.length} {lang === 'ar' ? 'أحجام' : 'sizes'}
+              {product.size_options.length}{' '}{lang === 'ar' ? 'أحجام' : 'sizes'}
             </span>
           )}
         </div>

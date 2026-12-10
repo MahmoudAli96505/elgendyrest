@@ -67,7 +67,7 @@ export default function Footer({ navigate }: { navigate: (p: string) => void }) 
       </div>
 
       <div className="border-t border-white/10 py-4 text-center text-xs text-coal-400">
-        © {new Date().getFullYear()} {name} — {t('rightsReserved')}
+        ©{' '}{new Date().getFullYear()}{' '}{name} — {t('rightsReserved')}
       </div>
     </footer>
   );
