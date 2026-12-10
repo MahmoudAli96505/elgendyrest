@@ -72,8 +72,10 @@ export default function OrdersSection({ token }: Props) {
     });
   };
 
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const deleteOrder = async (o: Order) => {
-    if (!window.confirm(lang === 'ar' ? `حذف الطلب ${o.order_number} نهائيًا؟` : `Delete order ${o.order_number} permanently?`)) return;
+    if (confirmDeleteId !== o.id) { setConfirmDeleteId(o.id); return; }
+    setConfirmDeleteId(null);
     setUpdating(true);
     try {
       await adminFetch(`/orders?id=${o.id}`, { method: 'DELETE', token });
@@ -266,8 +268,9 @@ export default function OrdersSection({ token }: Props) {
                 <button onClick={triggerPrint} className="btn-secondary flex-1">
                   <Printer className="h-4 w-4" /> Cash · {t('print')}
                 </button>
-                <button onClick={() => deleteOrder(selected)} disabled={updating} className="btn-secondary !text-red-500" aria-label="delete">
+                <button onClick={() => deleteOrder(selected)} disabled={updating} className={`btn-secondary !text-red-500 ${confirmDeleteId === selected.id ? '!bg-red-500 !text-white' : ''}`} aria-label="delete">
                   <Trash2 className="h-4 w-4" />
+                  {confirmDeleteId === selected.id && <span className="text-xs font-extrabold">{lang === 'ar' ? 'متأكد؟' : 'Sure?'}</span>}
                 </button>
                 <button onClick={() => setSelected(null)} className="btn-primary flex-1">{t('close')}</button>
               </div>
