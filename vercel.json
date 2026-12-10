@@ -1,31 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/menu",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/checkout",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/track",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/receipt",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/admin",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/admin/:path*",
-      "destination": "/index.html"
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -77,5 +51,28 @@
   ],
   "buildCommand": "rm -rf dist node_modules/.vite && npm run build",
   "outputDirectory": "dist",
-  "framework": null
+  "framework": null,
+  "routes": [
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/sitemap\\.xml",
+      "dest": "/sitemap.xml",
+      "headers": {
+        "content-type": "application/xml; charset=utf-8"
+      }
+    },
+    {
+      "src": "/manifest\\.webmanifest",
+      "dest": "/manifest.webmanifest",
+      "headers": {
+        "content-type": "application/manifest+json"
+      }
+    },
+    {
+      "src": "/(menu|checkout|track|receipt|admin.*)",
+      "dest": "/index.html"
+    }
+  ]
 }
