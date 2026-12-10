@@ -4,7 +4,7 @@ import { fileURLToPath, URL } from 'node:url';
 
 // GitHub Pages serves this project from /elgendyrest/.
 export default defineConfig({
-  base: '/elgendyrest/',
+  base: '/',
   plugins: [react()],
   resolve: {
     alias: {
