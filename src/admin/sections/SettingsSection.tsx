@@ -15,7 +15,7 @@ interface Props {
 export default function SettingsSection({ token, onLogout }: Props) {
   const { lang, t } = useLang();
   const { showToast } = useToast();
-  const { data, loading, reload } = useAdminData<Record<string, RestaurantSettings>>('/settings', token);
+  const { data, loading, reload } = useAdminData<Record<string, RestaurantSettings & { whatsapp_notify_apikey?: string }>>('/settings', token);
   const [form, setForm] = useState<RestaurantSettings | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -25,14 +25,22 @@ export default function SettingsSection({ token, onLogout }: Props) {
   const [changingPw, setChangingPw] = useState(false);
 
   useEffect(() => {
-    if (data?.restaurant) setForm({ ...FALLBACK_SETTINGS, ...data.restaurant });
+    if (data?.restaurant) setForm({ ...FALLBACK_SETTINGS, ...data.restaurant, whatsapp_notify_apikey: data.private_notifications?.whatsapp_notify_apikey || data.restaurant.whatsapp_notify_apikey || '' });
   }, [data]);
 
   const save = async () => {
     if (!form) return;
     setSaving(true);
     try {
-      await adminFetch('/settings', { method: 'PUT', token, body: { restaurant: form } });
+      const { whatsapp_notify_apikey, ...publicSettings } = form;
+      await adminFetch('/settings', {
+        method: 'PUT',
+        token,
+        body: {
+          restaurant: { ...publicSettings, whatsapp_notify_apikey: '' },
+          private_notifications: { whatsapp_notify_apikey },
+        },
+      });
       showToast(t('saved'), 'success');
       reload();
     } catch (err) {

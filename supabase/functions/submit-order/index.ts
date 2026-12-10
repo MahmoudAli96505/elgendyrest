@@ -53,10 +53,11 @@ async function notifyRestaurantWhatsApp(
   supabase: any,
   order: NotifyPayload
 ) {
-  const { data: settingsRow } = await supabase.from("settings").select("value").eq("key", "restaurant").maybeSingle();
-  const restaurant = (settingsRow?.value || {}) as Record<string, string>;
+  const { data: settingsRows } = await supabase.from("settings").select("key,value").in("key", ["restaurant", "private_notifications"]);
+  const byKey = Object.fromEntries((settingsRows || []).map((r: { key: string; value: Record<string, string> }) => [r.key, r.value || {}]));
+  const restaurant = byKey.restaurant || {};
   const notifyPhone = (restaurant.whatsapp || "").replace(/\D/g, "");
-  const apiKey = (restaurant.whatsapp_notify_apikey || "").trim();
+  const apiKey = ((byKey.private_notifications?.whatsapp_notify_apikey || restaurant.whatsapp_notify_apikey || "") as string).trim();
   if (!notifyPhone || !apiKey) return; // not configured yet - skip quietly
 
   const lines: string[] = ["*طلب جديد*"];
