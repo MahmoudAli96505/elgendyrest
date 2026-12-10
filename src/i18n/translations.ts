@@ -104,6 +104,7 @@ export const translations = {
   },
   trackOrderNumberPlaceholder: { ar: 'مثال: EG-20261203-4821', en: 'e.g. EG-20261203-4821' },
   trackSubmit: { ar: 'اعرض الطلب', en: 'Show order' },
+  liveUpdating: { ar: 'الحالة بتتحدث تلقائيًا كل 5 ثواني', en: 'Status updates automatically every 5 seconds' },
   trackNotFound: { ar: 'مش لاقيين طلب بالبيانات دي، تأكد من رقم الطلب والتليفون.', en: "We couldn't find an order with these details. Check the order number and phone." },
   orderPlacedAt: { ar: 'تاريخ الطلب', en: 'Order placed' },
   orderTypeLabel: { ar: 'نوع الطلب', en: 'Order type' },

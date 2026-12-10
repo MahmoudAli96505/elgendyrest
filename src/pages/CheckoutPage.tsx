@@ -122,8 +122,12 @@ export default function CheckoutPage({ navigate }: Props) {
         })),
       };
       const res = await callEdgeFunction<{ data: SuccessOrder }>('submit-order', payload);
-      setSuccess(res.data);
       clear();
+      try {
+        sessionStorage.setItem('eg_last_order', JSON.stringify({ order_number: res.data.order_number, phone: phone.trim(), fresh: true }));
+      } catch { /* ignore */ }
+      showToast(t('orderSuccess'), 'success');
+      navigate('/track');
       window.scrollTo(0, 0);
     } catch (err) {
       const code = (err as Error).message;
