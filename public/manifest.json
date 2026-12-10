@@ -1,0 +1,13 @@
+{
+  "name": "مطعم الجندي | El Gendy Restaurant",
+  "short_name": "الجندي",
+  "description": "أكل مصري أصيل في عجمان والشارقة - اطلب أونلاين",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff8ee",
+  "theme_color": "#e2620f",
+  "icons": [{ "src": "/assets/images/chef-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
