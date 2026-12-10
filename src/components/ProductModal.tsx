@@ -17,8 +17,10 @@ export default function ProductModal({ product, onClose }: Props) {
   const [sizeIndex, setSizeIndex] = useState(product.size_options?.length ? 0 : null);
   const [customIdx, setCustomIdx] = useState(() => {
     const defIdx = product.customization_options?.findIndex((o) => o.is_default) ?? -1;
-    return defIdx >= 0 ? defIdx : 0;
+    return defIdx; // -1 = required choice not made yet
   });
+  const [customError, setCustomError] = useState(false);
+  const needsCustom = (product.customization_options?.length ?? 0) > 0 && customIdx < 0;
   const [note, setNote] = useState('');
   const [qty, setQty] = useState(1);
   const noteRef = useRef<HTMLInputElement>(null);
@@ -29,6 +31,11 @@ export default function ProductModal({ product, onClose }: Props) {
   const img = product.image_url || placeholderDataUri(product.name_en || name);
 
   const submit = () => {
+    if (needsCustom) {
+      setCustomError(true);
+      showToast(t('chooseRequired'), 'error');
+      return;
+    }
     const custom = product.customization_options?.[customIdx];
     addItem({
       key: `${product.id}-${sizeIndex ?? 's'}-${custom?.id ?? ''}-${customIdx}-${note}-${Date.now()}`,
@@ -99,12 +106,13 @@ export default function ProductModal({ product, onClose }: Props) {
           {/* customization (meat type) */}
           {product.customization_options?.length > 0 && (
             <div className="mb-4">
-              <p className="label-text">{t('chooseOption')}</p>
+              <p className="label-text">{product.customization_options[0]?.id === 'vegetable' ? t('chooseVegetable') : t('chooseOption')} <span className="text-red-500">*</span></p>
+              {customError && <p className="mb-2 text-xs font-bold text-red-500">{t('chooseRequired')}</p>}
               <div className="flex flex-wrap gap-2">
                 {product.customization_options.map((opt, idx) => (
                   <button
                     key={idx}
-                    onClick={() => setCustomIdx(idx)}
+                    onClick={() => { setCustomIdx(idx); setCustomError(false); }}
                     className={`rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition-all ${
                       customIdx === idx
                         ? 'border-emerald-600 bg-emerald-50 text-emerald-700'

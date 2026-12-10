@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ExternalLink, Loader2, Printer, Search } from 'lucide-react';
 import { useLang } from '@/context/LanguageContext';
 import { useAdminData } from '@/admin/useAdminData';
@@ -62,8 +62,14 @@ export default function OrdersSection({ token }: Props) {
   // Prints the already-rendered .print-area receipt in this same page/window -
   // no popup window, so there's nothing for the browser to block. A frame delay
   // lets React finish re-rendering the (possibly just-updated) order first.
+  const printingRef = useRef(false);
   const triggerPrint = () => {
-    requestAnimationFrame(() => window.print());
+    if (printingRef.current) return; // one print job per click/accept
+    printingRef.current = true;
+    requestAnimationFrame(() => {
+      window.print();
+      setTimeout(() => { printingRef.current = false; }, 1500);
+    });
   };
 
   const statusColor = (s: string) => {

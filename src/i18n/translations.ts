@@ -30,6 +30,8 @@ export const translations = {
   addToCart: { ar: 'أضف إلى السلة', en: 'Add to Cart' },
   chooseSize: { ar: 'اختر الحجم', en: 'Choose size' },
   chooseOption: { ar: 'اختر', en: 'Choose' },
+  chooseVegetable: { ar: 'اختر نوع الخضار', en: 'Choose your vegetable' },
+  chooseRequired: { ar: 'لازم تختار الأول', en: 'Please make a choice first' },
   itemNote: { ar: 'ملاحظات على الطبق (اختياري)', en: 'Item notes (optional)' },
   itemNotePlaceholder: { ar: 'مثال: بدون بصل، زيادة صوص...', en: 'e.g. No onions, extra sauce...' },
   quantity: { ar: 'الكمية', en: 'Quantity' },
