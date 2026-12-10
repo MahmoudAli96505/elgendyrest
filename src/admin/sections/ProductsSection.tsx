@@ -25,6 +25,8 @@ export default function ProductsSection({ token }: Props) {
   const { showToast } = useToast();
 
   const [filterCat, setFilterCat] = useState('all');
+  const [query, setQuery] = useState('');
+  const [quickFilter, setQuickFilter] = useState<'all' | 'featured' | 'noImage' | 'unavailable'>('all');
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [sizes, setSizes] = useState<SizeOptionRow[]>([]);
   const [customs, setCustoms] = useState<CustomOption[]>([]);
@@ -38,7 +40,15 @@ export default function ProductsSection({ token }: Props) {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
 
   const catMap = new Map((categories || []).map((c) => [c.id, c]));
-  const filtered = (products || []).filter((p) => filterCat === 'all' || p.category_id === filterCat);
+  const filtered = (products || []).filter((p) => {
+    if (filterCat !== 'all' && p.category_id !== filterCat) return false;
+    if (quickFilter === 'featured' && !p.is_featured) return false;
+    if (quickFilter === 'noImage' && p.image_url) return false;
+    if (quickFilter === 'unavailable' && p.is_available) return false;
+    const q = query.trim().toLowerCase();
+    if (q && !p.name_ar.toLowerCase().includes(q) && !p.name_en.toLowerCase().includes(q)) return false;
+    return true;
+  });
 
   const openEditor = (p?: Product) => {
     if (p) {
@@ -262,6 +272,17 @@ export default function ProductsSection({ token }: Props) {
         <button onClick={() => setShowBulkAdd(true)} className="btn-secondary px-4 py-2.5 text-xs">
           <Plus className="h-4 w-4" /> {t('bulkAdd')}
         </button>
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('searchDishes')} className="input-field max-w-xs" dir="auto" type="search" />
+        <div className="flex flex-wrap gap-1.5">
+          {([['all', t('filterAll')], ['featured', t('filterFeatured')], ['noImage', t('filterNoImage')], ['unavailable', t('filterUnavailable')]] as const).map(([key, label]) => (
+            <button key={key} onClick={() => setQuickFilter(key)}
+              className="rounded-full px-3.5 py-2 text-xs font-extrabold transition-all"
+              style={quickFilter === key ? { background: 'linear-gradient(135deg,var(--brand),var(--brand-2))', color: '#fff' } : { background: 'var(--surface-2)', color: 'var(--ink-2)' }}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs font-extrabold" style={{ color: 'var(--ink-3)' }}>{filtered.length} {t('items')}</span>
       </div>
 
       {selectedCount > 0 && (

@@ -25,6 +25,7 @@ const empty = {
 export default function CategoriesSection({ token }: Props) {
   const { lang, t } = useLang();
   const { data: categories, loading, reload } = useAdminData<Category[]>('/categories', token);
+  const { data: allProducts } = useAdminData<{ category_id: string }[]>('/products', token);
   const { showToast } = useToast();
   const [editing, setEditing] = useState<Partial<Category> | null>(null);
   const [saving, setSaving] = useState(false);
@@ -201,7 +202,7 @@ export default function CategoriesSection({ token }: Props) {
               <p className="truncate text-sm font-extrabold text-coal-900">
                 {lang === 'ar' ? cat.name_ar : cat.name_en}
               </p>
-              <p className="truncate text-xs text-coal-400">{lang === 'ar' ? cat.name_en : cat.name_ar}</p>
+              <p className="truncate text-xs text-coal-400">{lang === 'ar' ? cat.name_en : cat.name_ar} · {(allProducts || []).filter((p) => p.category_id === cat.id).length} {t('items')}</p>
             </div>
             <span
               className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold ${

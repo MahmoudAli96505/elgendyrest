@@ -154,7 +154,7 @@ export default function DeliverySection({ token }: Props) {
               {t('pickupEnabled')}
             </label>
             <div>
-              <label className="label-text">{t('minOrder')}</label>
+              <label className="label-text">{t('minOrder')} <span className="font-semibold text-coal-400">({t('zeroMeansOff')})</span></label>
               <input
                 type="number"
                 min="0"
@@ -166,7 +166,7 @@ export default function DeliverySection({ token }: Props) {
               />
             </div>
             <div>
-              <label className="label-text">{t('freeThreshold')}</label>
+              <label className="label-text">{t('freeThreshold')} <span className="font-semibold text-coal-400">({t('zeroMeansOff')})</span></label>
               <input
                 type="number"
                 min="0"

@@ -252,6 +252,15 @@ export const translations = {
   categoriesHint: { ar: 'اضغط على أي قسم عشان تشوف أطباقه', en: 'Tap a category to see its dishes' },
   featuredHint: { ar: 'أكتر أطباق عملائنا بيحبوها', en: 'Our customers most loved dishes' },
 
+  acceptedOrders: { ar: 'طلبات مقبولة', en: 'Accepted orders' },
+  completedSales: { ar: 'مبيعات الطلبات المكتملة', en: 'Completed-order sales' },
+  searchDishes: { ar: 'ابحث عن طبق بالاسم...', en: 'Search dishes by name...' },
+  filterAll: { ar: 'الكل', en: 'All' },
+  filterFeatured: { ar: 'المميزة', en: 'Featured' },
+  filterNoImage: { ar: 'بدون صورة', en: 'No image' },
+  filterUnavailable: { ar: 'غير المتاحة', en: 'Unavailable' },
+  zeroMeansOff: { ar: 'صفر يعني الخاصية مقفولة', en: 'Zero means this is off' },
+
   // misc
   items: { ar: 'أصناف', en: 'items' },
   optional: { ar: 'اختياري', en: 'optional' },

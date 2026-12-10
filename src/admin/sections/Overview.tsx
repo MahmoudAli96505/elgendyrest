@@ -40,13 +40,15 @@ export default function Overview({ token, navigate }: Props) {
     );
   }
 
+  const accepted = (recentOrders || []).filter((o) => o.status === 'accepted').length;
   const cards = [
     { label: t('totalOrders'), value: String(stats.total), icon: ClipboardList, color: 'bg-coal-900' },
     { label: t('newOrders'), value: String(stats.new), icon: AlertCircle, color: 'bg-amber-500' },
+    { label: t('acceptedOrders'), value: String(accepted), icon: ClipboardList, color: 'bg-sky-600' },
     { label: t('completedOrders'), value: String(stats.completed), icon: CheckCircle, color: 'bg-emerald-600' },
     { label: t('cancelledOrders'), value: String(stats.cancelled), icon: XCircle, color: 'bg-red-500' },
     { label: t('todayOrders'), value: String(stats.today), icon: CalendarDays, color: 'bg-brand-600' },
-    { label: t('totalSales'), value: formatPrice(stats.sales, lang), icon: TrendingUp, color: 'bg-emerald-800' },
+    { label: t('completedSales'), value: formatPrice(stats.sales, lang), icon: TrendingUp, color: 'bg-emerald-800' },
     { label: t('salesToday'), value: formatPrice(stats.salesToday, lang), icon: Banknote, color: 'bg-brand-800' },
   ];
 
