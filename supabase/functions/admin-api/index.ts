@@ -159,6 +159,11 @@ Deno.serve(async (req) => {
         if (error) return json({ error: error.message }, 400);
         return json({ data });
       }
+      if (method === "DELETE" && id) {
+        const { error } = await supabase.from("orders").delete().eq("id", id);
+        if (error) return json({ error: error.message }, 400);
+        return json({ ok: true });
+      }
     }
 
     // ============ ORDERS STATS ============

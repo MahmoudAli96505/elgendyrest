@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { ExternalLink, Loader2, Printer, Search } from 'lucide-react';
+import { ExternalLink, Loader2, Printer, Search, Trash2 } from 'lucide-react';
 import { useLang } from '@/context/LanguageContext';
 import { useAdminData } from '@/admin/useAdminData';
 import { adminFetch } from '@/lib/supabase';
@@ -70,6 +70,21 @@ export default function OrdersSection({ token }: Props) {
       window.print();
       setTimeout(() => { printingRef.current = false; }, 1500);
     });
+  };
+
+  const deleteOrder = async (o: Order) => {
+    if (!window.confirm(lang === 'ar' ? `حذف الطلب ${o.order_number} نهائيًا؟` : `Delete order ${o.order_number} permanently?`)) return;
+    setUpdating(true);
+    try {
+      await adminFetch(`/orders?id=${o.id}`, { method: 'DELETE', token });
+      showToast(t('saved'), 'success');
+      setSelected(null);
+      reload();
+    } catch (err) {
+      showToast((err as Error).message, 'error');
+    } finally {
+      setUpdating(false);
+    }
   };
 
   const statusColor = (s: string) => {
@@ -250,6 +265,9 @@ export default function OrdersSection({ token }: Props) {
               <div className="flex gap-2">
                 <button onClick={triggerPrint} className="btn-secondary flex-1">
                   <Printer className="h-4 w-4" /> Cash · {t('print')}
+                </button>
+                <button onClick={() => deleteOrder(selected)} disabled={updating} className="btn-secondary !text-red-500" aria-label="delete">
+                  <Trash2 className="h-4 w-4" />
                 </button>
                 <button onClick={() => setSelected(null)} className="btn-primary flex-1">{t('close')}</button>
               </div>
