@@ -5,4 +5,4 @@ Disallow: /checkout
 Disallow: /receipt
 Disallow: /track
 
-Sitemap: https://elgendyrest.vercel.app/sitemap.xml
+Sitemap: https://elgendyrest.vercel.app/sitemap-index.xml
