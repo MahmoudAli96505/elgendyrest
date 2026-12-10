@@ -72,6 +72,30 @@ export default function OrdersSection({ token }: Props) {
     });
   };
 
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [bulkStatus, setBulkStatus] = useState('completed');
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const toggleChecked = (id: string) => setChecked((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const selectAllVisible = () => setChecked(new Set(filtered.map((o) => o.id)));
+  const selectByStatus = (st: string) => { if (st) setChecked(new Set((orders || []).filter((o) => o.status === st).map((o) => o.id))); };
+  const bulkUpdateStatus = async () => {
+    if (!checked.size) return;
+    setUpdating(true);
+    try {
+      for (const id of checked) await adminFetch(`/orders?id=${id}`, { method: 'PUT', token, body: { status: bulkStatus } });
+      showToast(t('saved'), 'success'); setChecked(new Set()); reload();
+    } catch (err) { showToast((err as Error).message, 'error'); } finally { setUpdating(false); }
+  };
+  const bulkDelete = async () => {
+    if (!checked.size) return;
+    if (!confirmBulkDelete) { setConfirmBulkDelete(true); return; }
+    setConfirmBulkDelete(false); setUpdating(true);
+    try {
+      for (const id of checked) await adminFetch(`/orders?id=${id}`, { method: 'DELETE', token });
+      showToast(t('saved'), 'success'); setChecked(new Set()); setSelected(null); reload();
+    } catch (err) { showToast((err as Error).message, 'error'); } finally { setUpdating(false); }
+  };
+
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const deleteOrder = async (o: Order) => {
     if (confirmDeleteId !== o.id) { setConfirmDeleteId(o.id); return; }
@@ -127,12 +151,39 @@ export default function OrdersSection({ token }: Props) {
         </select>
       </div>
 
+      <div className="card flex flex-wrap items-center gap-2 p-3">
+        <button onClick={selectAllVisible} className="btn-secondary !py-2 text-xs">{lang === 'ar' ? 'تحديد الكل' : 'Select all'} ({filtered.length})</button>
+        <select defaultValue="" onChange={(e) => selectByStatus(e.target.value)} className="input-field w-auto !py-2 text-xs">
+          <option value="">{lang === 'ar' ? 'تحديد حسب الحالة…' : 'Select by status…'}</option>
+          {STATUS_FLOW.map((s) => (
+            <option key={s} value={s}>{t(`status_${s}` as never)} ({(orders || []).filter((o) => o.status === s).length})</option>
+          ))}
+        </select>
+        {checked.size > 0 && (
+          <>
+            <span className="text-xs font-extrabold text-brand-700">{checked.size} {lang === 'ar' ? 'محدد' : 'selected'}</span>
+            <select value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value)} className="input-field w-auto !py-2 text-xs">
+              {STATUS_FLOW.map((s) => (
+                <option key={s} value={s}>{t(`status_${s}` as never)}</option>
+              ))}
+            </select>
+            <button onClick={bulkUpdateStatus} disabled={updating} className="btn-primary !py-2 text-xs">{lang === 'ar' ? 'تغيير الحالة' : 'Change status'}</button>
+            <button onClick={bulkDelete} disabled={updating} className={`btn-secondary !py-2 text-xs !text-red-500 ${confirmBulkDelete ? '!bg-red-500 !text-white' : ''}`}>
+              <Trash2 className="h-3.5 w-3.5" /> {confirmBulkDelete ? (lang === 'ar' ? `متأكد؟ حذف ${checked.size}` : `Sure? Delete ${checked.size}`) : (lang === 'ar' ? 'حذف المحدد' : 'Delete selected')}
+            </button>
+            <button onClick={() => { setChecked(new Set()); setConfirmBulkDelete(false); }} className="btn-secondary !py-2 text-xs">{lang === 'ar' ? 'إلغاء التحديد' : 'Clear'}</button>
+          </>
+        )}
+      </div>
+
       {filtered.length === 0 ? (
         <div className="card p-10 text-center text-sm text-coal-400">{t('noOrders')}</div>
       ) : (
         <div className="card divide-y divide-coal-50 overflow-hidden">
           {filtered.map((o) => (
-            <button key={o.id} onClick={() => setSelected(o)} className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-start hover:bg-coal-50">
+            <div key={o.id} className={`flex w-full items-center gap-2 px-3 py-1 ${checked.has(o.id) ? 'bg-brand-50' : ''}`}>
+            <input type="checkbox" checked={checked.has(o.id)} onChange={() => toggleChecked(o.id)} className="h-4 w-4 shrink-0 accent-orange-600" aria-label="select order" />
+            <button onClick={() => setSelected(o)} className="flex flex-1 items-center justify-between gap-3 px-1 py-2.5 text-start hover:bg-coal-50">
               <div className="min-w-0">
                 <p className="flex items-center gap-2 text-sm font-extrabold text-coal-900">
                   <span dir="ltr">{o.order_number}</span>
@@ -151,6 +202,7 @@ export default function OrdersSection({ token }: Props) {
                 </p>
               </div>
             </button>
+            </div>
           ))}
         </div>
       )}
